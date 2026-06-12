@@ -1,0 +1,354 @@
+Buat aplikasi web mobile-first bernama **KAFA Registration System** menggunakan:
+
+* React + Vite
+* Tailwind CSS
+* Supabase (Database + Storage + Auth)
+* Resend (Email)
+* Fonnte (WhatsApp)
+* Deploy Ready untuk Vercel
+
+Tujuan aplikasi adalah menerima pendaftaran berbagai program KAFA dalam satu sistem.
+
+DESAIN:
+
+* Modern, bersih, profesional
+* Dominan putih
+* Aksen biru tua dan emas
+* Mobile-first
+* Mudah digunakan orang tua melalui smartphone
+
+FITUR UTAMA:
+
+# LANDING PAGE
+
+Tampilkan:
+
+* Logo KAFA
+* Hero section
+* Deskripsi singkat KAFA
+* Program unggulan
+* Tombol "Daftar Sekarang"
+
+Menu:
+
+* Beranda
+* Program
+* Jadwal
+* Daftar
+
+# FORM PENDAFTARAN
+
+Langkah 1: Pilih Program
+
+Kategori Program:
+
+1. Holiday Program
+2. Kelas Reguler
+3. Private Class
+
+Program diambil dari database Supabase.
+
+Contoh:
+
+Holiday Program:
+
+* Coding Holiday Camp
+* Robotic Holiday Camp
+* AI Holiday Camp
+
+Kelas Reguler:
+
+* Future Leader
+* Coding Class
+* Robotics Class
+* AI Creator Class
+
+Private Class:
+
+* Private Coding
+* Private Robotik
+* Private AI
+* Private Public Speaking
+
+User memilih:
+
+* Kategori
+* Program
+* Batch/Jadwal
+
+Setelah program dipilih, tampilkan otomatis:
+
+* Nama Program
+* Deskripsi Singkat
+* Biaya Pendaftaran
+
+# DATA PESERTA
+
+Field:
+
+* Nama Lengkap Peserta
+* Jenis Kelamin
+* Tempat Lahir
+* Tanggal Lahir
+* Asal Sekolah
+* Kelas
+* Hobi
+* Cita-cita
+
+# DATA ORANG TUA
+
+Field:
+
+* Nama Ayah
+* Nama Ibu
+* Nomor WhatsApp
+* Email
+* Alamat Lengkap
+
+# PEMBAYARAN
+
+Tampilkan:
+
+* Nomor Rekening
+* Nama Bank
+* Nama Penerima
+* QRIS
+
+Upload:
+
+* JPG
+* PNG
+* PDF
+
+Simpan file ke Supabase Storage.
+
+Tombol:
+
+"Kirim Pendaftaran"
+
+# HALAMAN SUKSES
+
+Tampilkan:
+
+"Pendaftaran Berhasil"
+
+Data Anda telah kami terima.
+
+Status:
+Menunggu Verifikasi Pembayaran.
+
+Tim KAFA akan menghubungi Anda melalui WhatsApp.
+
+# DASHBOARD ADMIN
+
+URL:
+
+/admin
+
+Gunakan login Supabase Auth.
+
+Menu:
+
+1. Dashboard
+2. Program
+3. Batch
+4. Pendaftar
+5. Pembayaran
+6. Pengaturan
+
+# DASHBOARD
+
+Tampilkan kartu statistik:
+
+* Total Pendaftar
+* Menunggu Verifikasi
+* Sudah Diverifikasi
+* Total Pendapatan
+
+# MENU PROGRAM
+
+Admin dapat:
+
+* Tambah Program
+* Edit Program
+* Hapus Program
+* Aktifkan/Nonaktifkan Program
+
+Field:
+
+* Nama Program
+* Kategori
+* Deskripsi
+* Harga
+* Status Aktif
+
+# MENU BATCH
+
+Admin dapat:
+
+* Tambah Batch
+* Edit Batch
+* Tutup Batch
+
+Field:
+
+* Nama Batch
+* Program
+* Tanggal Mulai
+* Tanggal Selesai
+* Kuota
+* Status
+
+Saat kuota penuh:
+Tampilkan "Batch Penuh".
+
+# MENU PENDAFTAR
+
+Tabel:
+
+* Nama Peserta
+* Program
+* Batch
+* WhatsApp
+* Email
+* Status
+
+Fitur:
+
+* Search
+* Filter
+* Export Excel
+
+# MENU PEMBAYARAN
+
+Admin dapat:
+
+* Melihat bukti transfer
+* Approve pembayaran
+* Reject pembayaran
+
+Saat APPROVE:
+
+1. Generate Nomor Peserta otomatis
+
+Format:
+
+KAFA-2026-0001
+KAFA-2026-0002
+
+2. Update status menjadi APPROVED
+
+3. Kirim Email otomatis menggunakan Resend
+
+Isi email:
+
+* Nama Peserta
+* Nomor Peserta
+* Program
+* Jadwal
+* Lokasi
+* Link Grup WhatsApp
+
+4. Kirim WhatsApp otomatis menggunakan Fonnte
+
+Template WhatsApp dapat diubah dari menu Pengaturan.
+
+# MENU PENGATURAN
+
+Admin dapat mengubah:
+
+* Nama Bank
+* Nomor Rekening
+* Nama Pemilik Rekening
+* QRIS
+* Template Email
+* Template WhatsApp
+* Alamat Lokasi Kelas
+* Link Grup WhatsApp
+
+# DATABASE SUPABASE
+
+Tabel programs:
+
+* id
+* category
+* name
+* description
+* price
+* is_active
+* created_at
+
+Tabel batches:
+
+* id
+* program_id
+* batch_name
+* start_date
+* end_date
+* quota
+* status
+* created_at
+
+Tabel registrations:
+
+* id
+* participant_number
+* program_id
+* batch_id
+* student_name
+* gender
+* birth_place
+* birth_date
+* school
+* grade
+* hobby
+* dream
+* father_name
+* mother_name
+* phone
+* email
+* address
+* payment_proof
+* payment_status
+* created_at
+
+Tabel settings:
+
+* id
+* bank_name
+* account_number
+* account_holder
+* qris_image
+* whatsapp_group
+* location
+* email_template
+* whatsapp_template
+
+# STORAGE
+
+Buat bucket:
+
+payment-proofs
+
+untuk menyimpan bukti transfer.
+
+# KEAMANAN
+
+Gunakan:
+
+* Supabase Row Level Security
+* Environment Variables
+* Validasi Form
+* Upload File Validation
+
+# DEPLOYMENT
+
+Pastikan aplikasi:
+
+* Siap deploy ke Vercel
+* Tidak menggunakan backend Express
+* Menggunakan Supabase sebagai backend utama
+* Mobile responsive
+* Production ready
+
+Buat struktur folder yang rapi, kode modular, dan mudah dikembangkan untuk program-program KAFA berikutnya.

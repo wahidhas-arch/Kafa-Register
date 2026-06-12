@@ -1,0 +1,746 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: KAFA Registration System API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: programs
+    description: Program management
+  - name: batches
+    description: Batch management
+  - name: registrations
+    description: Registration management
+  - name: settings
+    description: System settings
+  - name: admin
+    description: Admin dashboard
+  - name: notifications
+    description: Email and WhatsApp notifications
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /programs:
+    get:
+      operationId: listPrograms
+      tags: [programs]
+      summary: List all programs
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: active_only
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of programs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Program"
+    post:
+      operationId: createProgram
+      tags: [programs]
+      summary: Create a new program
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgramInput"
+      responses:
+        "201":
+          description: Created program
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+
+  /programs/{id}:
+    get:
+      operationId: getProgram
+      tags: [programs]
+      summary: Get program by ID
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Program details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+    patch:
+      operationId: updateProgram
+      tags: [programs]
+      summary: Update a program
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ProgramUpdate"
+      responses:
+        "200":
+          description: Updated program
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+    delete:
+      operationId: deleteProgram
+      tags: [programs]
+      summary: Delete a program
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  /batches:
+    get:
+      operationId: listBatches
+      tags: [batches]
+      summary: List all batches
+      parameters:
+        - in: query
+          name: program_id
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of batches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Batch"
+    post:
+      operationId: createBatch
+      tags: [batches]
+      summary: Create a new batch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchInput"
+      responses:
+        "201":
+          description: Created batch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Batch"
+
+  /batches/{id}:
+    patch:
+      operationId: updateBatch
+      tags: [batches]
+      summary: Update a batch
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BatchUpdate"
+      responses:
+        "200":
+          description: Updated batch
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Batch"
+    delete:
+      operationId: deleteBatch
+      tags: [batches]
+      summary: Delete a batch
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "204":
+          description: Deleted
+
+  /registrations:
+    get:
+      operationId: listRegistrations
+      tags: [registrations]
+      summary: List all registrations
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: search
+          schema:
+            type: string
+          required: false
+        - in: query
+          name: program_id
+          schema:
+            type: string
+          required: false
+      responses:
+        "200":
+          description: List of registrations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Registration"
+    post:
+      operationId: createRegistration
+      tags: [registrations]
+      summary: Submit a new registration
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegistrationInput"
+      responses:
+        "201":
+          description: Created registration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+
+  /registrations/{id}:
+    get:
+      operationId: getRegistration
+      tags: [registrations]
+      summary: Get registration by ID
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Registration details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+
+  /registrations/{id}/payment-proof:
+    post:
+      operationId: uploadPaymentProof
+      tags: [registrations]
+      summary: Upload payment proof URL for a registration
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentProofInput"
+      responses:
+        "200":
+          description: Updated registration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+
+  /registrations/{id}/approve:
+    post:
+      operationId: approveRegistration
+      tags: [registrations]
+      summary: Approve a registration and send notifications
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Approved registration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+
+  /registrations/{id}/reject:
+    post:
+      operationId: rejectRegistration
+      tags: [registrations]
+      summary: Reject a registration
+      parameters:
+        - in: path
+          name: id
+          schema:
+            type: integer
+          required: true
+      responses:
+        "200":
+          description: Rejected registration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Registration"
+
+  /admin/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [admin]
+      summary: Get admin dashboard statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLoginResult"
+        "401":
+          description: Unauthorized
+
+  /admin/me:
+    get:
+      operationId: getAdminMe
+      tags: [admin]
+      summary: Get current admin session
+      responses:
+        "200":
+          description: Admin session info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminSession"
+        "401":
+          description: Not authenticated
+
+  /admin/logout:
+    post:
+      operationId: adminLogout
+      tags: [admin]
+      summary: Admin logout
+      responses:
+        "200":
+          description: Logged out
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get system settings
+      responses:
+        "200":
+          description: System settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update system settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdate"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    Program:
+      type: object
+      required: [id, name, category, description, price, is_active, created_at]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+
+    ProgramInput:
+      type: object
+      required: [name, category, description, price]
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        is_active:
+          type: boolean
+
+    ProgramUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        category:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        is_active:
+          type: boolean
+
+    Batch:
+      type: object
+      required: [id, program_id, batch_name, start_date, end_date, quota, status, created_at]
+      properties:
+        id:
+          type: integer
+        program_id:
+          type: integer
+        batch_name:
+          type: string
+        start_date:
+          type: string
+        end_date:
+          type: string
+        quota:
+          type: integer
+        enrolled:
+          type: integer
+        status:
+          type: string
+        created_at:
+          type: string
+        program:
+          $ref: "#/components/schemas/Program"
+
+    BatchInput:
+      type: object
+      required: [program_id, batch_name, start_date, end_date, quota]
+      properties:
+        program_id:
+          type: integer
+        batch_name:
+          type: string
+        start_date:
+          type: string
+        end_date:
+          type: string
+        quota:
+          type: integer
+        status:
+          type: string
+
+    BatchUpdate:
+      type: object
+      properties:
+        batch_name:
+          type: string
+        start_date:
+          type: string
+        end_date:
+          type: string
+        quota:
+          type: integer
+        status:
+          type: string
+
+    Registration:
+      type: object
+      required: [id, program_id, batch_id, student_name, gender, birth_place, birth_date, school, grade, father_name, mother_name, phone, email, address, payment_status, created_at]
+      properties:
+        id:
+          type: integer
+        participant_number:
+          type: ["string", "null"]
+        program_id:
+          type: integer
+        batch_id:
+          type: integer
+        student_name:
+          type: string
+        gender:
+          type: string
+        birth_place:
+          type: string
+        birth_date:
+          type: string
+        school:
+          type: string
+        grade:
+          type: string
+        hobby:
+          type: ["string", "null"]
+        dream:
+          type: ["string", "null"]
+        father_name:
+          type: string
+        mother_name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+        payment_proof:
+          type: ["string", "null"]
+        payment_status:
+          type: string
+        created_at:
+          type: string
+        program:
+          $ref: "#/components/schemas/Program"
+        batch:
+          $ref: "#/components/schemas/Batch"
+
+    RegistrationInput:
+      type: object
+      required: [program_id, batch_id, student_name, gender, birth_place, birth_date, school, grade, father_name, mother_name, phone, email, address]
+      properties:
+        program_id:
+          type: integer
+        batch_id:
+          type: integer
+        student_name:
+          type: string
+        gender:
+          type: string
+        birth_place:
+          type: string
+        birth_date:
+          type: string
+        school:
+          type: string
+        grade:
+          type: string
+        hobby:
+          type: string
+        dream:
+          type: string
+        father_name:
+          type: string
+        mother_name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: string
+        address:
+          type: string
+
+    PaymentProofInput:
+      type: object
+      required: [payment_proof]
+      properties:
+        payment_proof:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [total_registrations, pending_verification, verified, total_revenue, recent_registrations, registrations_by_program, registrations_by_status]
+      properties:
+        total_registrations:
+          type: integer
+        pending_verification:
+          type: integer
+        verified:
+          type: integer
+        total_revenue:
+          type: number
+        recent_registrations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Registration"
+        registrations_by_program:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProgramStat"
+        registrations_by_status:
+          type: array
+          items:
+            $ref: "#/components/schemas/StatusStat"
+
+    ProgramStat:
+      type: object
+      required: [program_name, count]
+      properties:
+        program_name:
+          type: string
+        count:
+          type: integer
+
+    StatusStat:
+      type: object
+      required: [status, count]
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+
+    AdminLoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AdminLoginResult:
+      type: object
+      required: [success, message]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+
+    AdminSession:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+        role:
+          type: string
+
+    Settings:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: integer
+        bank_name:
+          type: ["string", "null"]
+        account_number:
+          type: ["string", "null"]
+        account_holder:
+          type: ["string", "null"]
+        qris_image:
+          type: ["string", "null"]
+        whatsapp_group:
+          type: ["string", "null"]
+        location:
+          type: ["string", "null"]
+        email_template:
+          type: ["string", "null"]
+        whatsapp_template:
+          type: ["string", "null"]
+
+    SettingsUpdate:
+      type: object
+      properties:
+        bank_name:
+          type: string
+        account_number:
+          type: string
+        account_holder:
+          type: string
+        qris_image:
+          type: string
+        whatsapp_group:
+          type: string
+        location:
+          type: string
+        email_template:
+          type: string
+        whatsapp_template:
+          type: string

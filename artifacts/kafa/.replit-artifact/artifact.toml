@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "KAFA Registration System"
+version = "1.0.0"
+id = "artifacts/kafa"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 22662
+
+[services.development]
+run = "pnpm --filter @workspace/kafa run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/kafa", "run", "build" ]
+publicDir = "artifacts/kafa/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "22662"
+BASE_PATH = "/"
